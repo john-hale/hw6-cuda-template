@@ -1,0 +1,62 @@
+# File: .github/workflows/build-check.yml
+#
+# Purpose: Compile-only CI check on GitHub's free Ubuntu runners.
+#          Installs nvcc via the cuda-toolkit marketplace action,
+#          then runs "make" to verify all source files compile cleanly.
+#
+#          This does NOT run the binaries -- no GPU is available on
+#          GitHub's free runners.  Actual execution must be done on
+#          the Nautilus cluster (see student instructions).
+#
+# What you see in the Actions tab:
+#   Green check  = your code compiles without errors
+#   Red X        = compilation failed; read the log for error details
+#
+# This workflow runs automatically on every push to any branch.
+
+name: Build Check (compile only)
+
+on:
+  push:
+    branches: ["**"]
+
+jobs:
+  build:
+    name: nvcc compile check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install CUDA toolkit (nvcc only)
+      uses: Jimver/cuda-toolkit@v0.2.35
+      with:
+        cuda: '12.2.0'
+        method: network
+        sub-packages: '["nvcc"]'
+
+    - name: Verify nvcc is available
+      run: nvcc --version
+
+    - name: Build Exercise 6.7
+      run: |
+        cd src
+        nvcc -arch=sm_70 -O2 -I . -o /tmp/ex6_7 ex6_7.cu
+        echo "ex6_7 compiled OK"
+
+    - name: Build Exercise 6.9 (all 4 variants)
+      run: |
+        cd src
+        for V in 0 1 2 3; do
+          nvcc -arch=sm_70 -O2 -I . -DVERSION=$V \
+               -o /tmp/ex6_9_v${V} ex6_9.cu
+          echo "ex6_9 VERSION=$V compiled OK"
+        done
+
+    - name: Summary
+      run: |
+        echo "All binaries compiled successfully."
+        echo "To run on a real GPU, launch a pod on Nautilus."
+        echo "See docs/student-instructions.md for steps."

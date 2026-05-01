@@ -1,0 +1,56 @@
+# File: k8s/gpu-dev-pod.yaml
+#
+# Purpose: Interactive development pod for CS 4373/6373 HW6.
+#          One GPU, CUDA 12 toolkit pre-installed.
+#          Students compile and run their code with kubectl exec.
+#
+# Namespace: tandy-hpc
+#
+# POLICY NOTES (read before using):
+#   - "sleep infinity" in a Pod is ALLOWED by Nautilus policy.
+#   - "sleep infinity" in a Job is PROHIBITED and will get your
+#     namespace banned.  This file is a Pod, not a Job -- you are fine.
+#   - Interactive pods are HARD-DELETED by the cluster after 6 hours.
+#     Always push your work to GitHub before closing a session.
+#   - Delete this pod when you are done:
+#       kubectl delete pod hw6-dev-pod -n tandy-hpc
+#
+# BEFORE APPLYING: fill in your NRP username in the label below.
+# Find your NRP username by running:  kubectl auth whoami
+#
+# Usage:
+#   kubectl apply  -f k8s/gpu-dev-pod.yaml -n tandy-hpc
+#   kubectl get    pods -n tandy-hpc -w            # wait for Running
+#   kubectl exec  -it hw6-dev-pod -n tandy-hpc -- /bin/bash
+#   kubectl delete -f k8s/gpu-dev-pod.yaml -n tandy-hpc   # when done
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hw6-dev-pod
+  namespace: tandy-hpc
+  labels:
+    app: hw6-cuda
+    user: CHANGE_TO_YOUR_NRP_USERNAME    # <-- edit this line
+spec:
+  restartPolicy: Never
+  containers:
+  - name: cuda-dev
+    image: nvidia/cuda:12.2.0-devel-ubuntu22.04
+    command: ["/bin/bash", "-c", "sleep infinity"]
+    resources:
+      requests:
+        memory: "4Gi"
+        cpu: "2"
+        nvidia.com/gpu: "1"
+      limits:
+        memory: "8Gi"
+        cpu: "4"
+        nvidia.com/gpu: "1"
+    env:
+    - name: DEBIAN_FRONTEND
+      value: noninteractive
+    - name: NVIDIA_VISIBLE_DEVICES
+      value: all
+    - name: NVIDIA_DRIVER_CAPABILITIES
+      value: compute,utility
