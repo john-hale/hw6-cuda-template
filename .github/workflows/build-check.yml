@@ -31,14 +31,11 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Install CUDA toolkit (nvcc only)
-      uses: Jimver/cuda-toolkit@v0.2.35
+      uses: Jimver/cuda-toolkit@v0.2.26
       with:
-        cuda: '12.2.0'
+        cuda: '12.6.0'
         method: network
         sub-packages: '["nvcc"]'
-
-    - name: Verify nvcc is available
-      run: nvcc --version
 
     - name: Build Exercise 6.7
       run: |
